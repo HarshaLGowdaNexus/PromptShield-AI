@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  promptshield:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: promptshield-ai
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - TARGET_SECURITY_MODE=vulnerable
+      - DB_PATH=/app/data/promptshield.db
+    volumes:
+      # Persist SQLite database, runs, and generated reports across container restarts
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

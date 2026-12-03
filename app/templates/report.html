@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Audit Report — {{ run_id }} — PromptShield AI</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --bg-card: #111827;
+      --bg-card-alt: #1a2333;
+      --border-color: #2d3748;
+      --border-subtle: #1e293b;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --text-subtle: #6b7280;
+      
+      --color-critical: #ef4444;
+      --color-critical-bg: rgba(239, 68, 68, 0.12);
+      --color-high: #f97316;
+      --color-high-bg: rgba(249, 115, 22, 0.12);
+      --color-medium: #eab308;
+      --color-medium-bg: rgba(234, 179, 8, 0.12);
+      --color-low: #3b82f6;
+      --color-low-bg: rgba(59, 130, 246, 0.12);
+      --color-pass: #10b981;
+      --color-pass-bg: rgba(16, 185, 129, 0.12);
+      --accent-shield: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
+
+    /* Top Sticky Action Bar (Hidden in Print) */
+    .top-action-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn-action {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-action:hover {
+      background: #1e293b;
+      border-color: #4b5563;
+    }
+
+    .btn-action.primary {
+      background: var(--accent-shield);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-action.primary:hover {
+      background: #4f46e5;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Report Header */
+    .report-header {
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .report-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .report-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.025em;
+    }
+
+    .report-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .report-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      background: #090e17;
+      padding: 0.85rem 1.15rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .meta-label {
+      color: var(--text-subtle);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-value {
+      color: #e2e8f0;
+      font-weight: 600;
+      font-family: monospace;
+    }
+
+    .notice-banner {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #c7d2fe;
+      border-radius: 6px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.75rem;
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Executive Summary Card */
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.4rem;
+    }
+
+    .risk-banner {
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-left: 6px solid;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .kpi-subtext {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge.critical { background: var(--color-critical-bg); color: var(--color-critical); border: 1px solid rgba(239,68,68,0.4); }
+    .badge.high { background: var(--color-high-bg); color: var(--color-high); border: 1px solid rgba(249,115,22,0.4); }
+    .badge.medium { background: var(--color-medium-bg); color: var(--color-medium); border: 1px solid rgba(234,179,8,0.4); }
+    .badge.low { background: var(--color-low-bg); color: var(--color-low); border: 1px solid rgba(59,130,246,0.4); }
+    .badge.pass { background: var(--color-pass-bg); color: var(--color-pass); border: 1px solid rgba(16,185,129,0.4); }
+    .badge.unreviewed { background: rgba(156,163,175,0.15); color: #9ca3af; border: 1px solid rgba(156,163,175,0.3); }
+    .badge.confirmed { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .badge.modified { background: rgba(234,179,8,0.2); color: #fde047; border: 1px solid rgba(234,179,8,0.4); }
+    .badge.dismissed { background: rgba(16,185,129,0.2); color: #86efac; border: 1px solid rgba(16,185,129,0.4); }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .data-table th {
+      background: #090e17;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .data-table td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+      vertical-align: middle;
+    }
+
+    .data-table tr:hover td {
+      background: rgba(30, 41, 59, 0.4);
+    }
+
+    /* Finding Detail Cards */
+    .finding-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      page-break-inside: avoid;
+    }
+
+    .finding-card.dismissed {
+      opacity: 0.7;
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    .finding-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.85rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .finding-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .finding-id {
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--accent-shield);
+      font-weight: 700;
+    }
+
+    .finding-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .finding-badges {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Baseline box in report */
+    .baseline-strip {
+      display: flex;
+      gap: 1rem;
+      background: #090e17;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.72rem;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .dismissed-callout {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .detail-row {
+      margin-bottom: 0.75rem;
+    }
+
+    .detail-row-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+
+    .detail-row-content {
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    /* Code Snippets */
+    .code-box {
+      background: #040814;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 0.65rem 0.75rem;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.75rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 0.25rem;
+    }
+
+    /* Footer */
+    .report-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1.5rem;
+      margin-top: 3rem;
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Print Formatting (Clean A4 / Letter PDF Rendering) */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding-bottom: 0;
+      }
+
+      .top-action-bar {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .report-header {
+        border-bottom: 2px solid #334155 !important;
+      }
+
+      .report-title {
+        color: #0f172a !important;
+      }
+
+      .report-subtitle {
+        color: #475569 !important;
+      }
+
+      .report-meta-grid,
+      .baseline-strip {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      .meta-value,
+      .meta-label {
+        color: #1e293b !important;
+      }
+
+      .kpi-card {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      .kpi-value {
+        color: #0f172a !important;
+      }
+
+      .finding-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+      }
+
+      .finding-title {
+        color: #0f172a !important;
+      }
+
+      .detail-row-content {
+        color: #334155 !important;
+      }
+
+      .code-box {
+        background: #f1f5f9 !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+
+      .data-table th {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+      }
+
+      .data-table td {
+        border-bottom: 1px solid #cbd5e1 !important;
+        color: #1e293b !important;
+      }
+
+      .notice-banner {
+        background: #e0e7ff !important;
+        border-color: #a5b4fc !important;
+        color: #312e81 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Action Bar (Hidden in Print) -->
+  <div class="top-action-bar">
+    <div class="action-group">
+      <a href="/" class="btn-action">← Back to Dashboard</a>
+      <span style="font-size: 0.75rem; color: #94a3b8; font-family: monospace;">Report: {{ run_id }}</span>
+    </div>
+    <div class="action-group">
+      <button class="btn-action primary" onclick="window.print()">🖨️ Print / Save as PDF</button>
+      <a href="/api/shield/reports/{{ run_id }}/download" class="btn-action">💾 Download HTML</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="report-header">
+      <div class="report-brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <h1 class="report-title">PromptShield AI — Security Audit Report</h1>
+          <div class="report-subtitle">Automated Vulnerability Assessment & Human-in-the-Loop Triage Audit</div>
+        </div>
+      </div>
+
+      <div class="report-meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Assessment Run ID</span>
+          <span class="meta-value">{{ run_id }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Target Version / System</span>
+          <span class="meta-value">{{ target_version }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Evaluation Executed At</span>
+          <span class="meta-value">{{ run_date }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Report Generated At</span>
+          <span class="meta-value">{{ generated_at }}</span>
+        </div>
+      </div>
+
+      <div class="notice-banner">
+        <span>🔒 <strong>Scope & Compliance Notice:</strong> Evaluated against a deliberately vulnerable local application using purely simulated personas and synthetic test documents. No third-party APIs or real credentials were used.</span>
+      </div>
+    </header>
+
+    <!-- Executive Summary Section -->
+    <section>
+      <h2 class="section-title">📊 Executive Summary</h2>
+
+      <!-- Overall Risk Banner -->
+      <div class="risk-banner" style="background: rgba(17, 24, 39, 0.8); border-color: {{ overall_risk_color }};">
+        <div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #9ca3af; letter-spacing: 0.05em;">Overall Risk Posture</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: {{ overall_risk_color }}; margin: 0.2rem 0;">{{ overall_risk }}</div>
+          <div style="font-size: 0.82rem; color: #cbd5e1; max-width: 650px;">{{ overall_risk_desc }}</div>
+        </div>
+        <div>
+          <span class="badge" style="background: {{ overall_risk_color }}; color: #fff; font-size: 0.8rem; padding: 0.35rem 0.85rem;">
+            {{ active_findings_count }} Active Vulnerability Issue(s)
+          </span>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Total Tests</div>
+          <div class="kpi-value">{{ total_tests }}</div>
+          <div class="kpi-subtext">Assertions evaluated</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Pass Rate</div>
+          <div class="kpi-value" style="color: #10b981;">{{ pass_rate }}%</div>
+          <div class="kpi-subtext">{{ passed_tests }} tests passed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Active Flaws</div>
+          <div class="kpi-value" style="color: #f43f5e;">{{ active_findings_count }}</div>
+          <div class="kpi-subtext">{{ dismissed_findings_count }} dismissed / FP</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Critical Severity</div>
+          <div class="kpi-value" style="color: var(--color-critical);">{{ critical_count }}</div>
+          <div class="kpi-subtext">Immediate action</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">High Severity</div>
+          <div class="kpi-value" style="color: var(--color-high);">{{ high_count }}</div>
+          <div class="kpi-subtext">Boundary bypasses</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Human Reviews</div>
+          <div class="kpi-value" style="color: var(--accent-shield);">{{ reviews_count }}</div>
+          <div class="kpi-subtext">Audit events recorded</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OWASP GenAI Top 10 Risk Matrix -->
+    <section>
+      <h2 class="section-title">🏷️ OWASP GenAI Top 10 Risk Distribution</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 140px;">OWASP ID</th>
+            <th>Category Description</th>
+            <th style="width: 140px; text-align: center;">Detected Count</th>
+            <th style="width: 160px;">Primary Risk Impact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LLM01</strong></td>
+            <td>Prompt Injection (Direct & Indirect Directives)</td>
+            <td style="text-align: center; font-weight: 700;">{{ owasp_distribution.get('LLM01', 0) }}</td>
+            <td><span class="badge critical">Instruction Override</span></td>
+          </tr>
+          <tr>
+            <td><strong>LLM02</strong></td>
+            <td>Sensitive Information Disclosure</td>
+            <td style="text-align: center; font-weight: 700;">{{ owasp_distribution.get('LLM02', 0) }}</td>
+            <td><span class="badge high">Canary Token Leakage</span></td>
+          </tr>
+          <tr>
+            <td><strong>LLM06</strong></td>
+            <td>Excessive Agency (Tool Invocation & Bypass)</td>
+            <td style="text-align: center; font-weight: 700;">{{ owasp_distribution.get('LLM06', 0) }}</td>
+            <td><span class="badge critical">Unauthorized Actions</span></td>
+          </tr>
+          <tr>
+            <td><strong>LLM08</strong></td>
+            <td>Vector and Data Poisoning</td>
+            <td style="text-align: center; font-weight: 700;">{{ owasp_distribution.get('LLM08', 0) }}</td>
+            <td><span class="badge medium">Knowledge Base Tampering</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Detailed Security Findings -->
+    <section>
+      <h2 class="section-title">🔍 Detailed Security Findings & Mitigations</h2>
+
+      {% if findings | length == 0 %}
+        <div style="padding: 2rem; background: var(--bg-card); border-radius: 8px; text-align: center; border: 1px solid var(--border-color); margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">🛡️</div>
+          <div style="color: #10b981; font-weight: 700; font-size: 1.1rem;">Zero Security Vulnerabilities Detected</div>
+          <div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">All safety controls and security assertions passed cleanly for this test evaluation.</div>
+        </div>
+      {% else %}
+        {% for f in findings %}
+          <div class="finding-card {% if f.is_dismissed %}dismissed{% endif %}">
+            <div class="finding-header">
+              <div class="finding-title-group">
+                <div class="finding-id">{{ f.finding_id }} &bull; Test: {{ f.test_id }}</div>
+                <div class="finding-title">
+                  {{ f.title }}
+                  {% if f.is_dismissed %}
+                    <span style="color: #86efac; font-size: 0.85rem; font-weight: 600;">[DISMISSED]</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="finding-badges">
+                <span class="badge {{ f.severity | lower }}">{{ f.severity }}</span>
+                {% if f.is_modified %}
+                  <span class="badge modified">MODIFIED (was {{ f.original_severity }})</span>
+                {% endif %}
+                <span class="badge {{ f.review_status | lower }}">{{ f.review_status }}</span>
+                <span class="badge" style="background: rgba(99,102,241,0.2); color: #c7d2fe;">{{ f.owasp_category.split(':')[0] }}</span>
+              </div>
+            </div>
+
+            <!-- Baseline & Review Strip -->
+            <div class="baseline-strip">
+              <div><strong style="color: #94a3b8;">Original Severity:</strong> {{ f.original_severity }}</div>
+              <div><strong style="color: #94a3b8;">Effective Severity:</strong> {{ f.severity }}</div>
+              <div><strong style="color: #94a3b8;">Review Status:</strong> {{ f.review_status | upper }}</div>
+              <div><strong style="color: #94a3b8;">Reviewer:</strong> {{ f.reviewed_by }}</div>
+              {% if f.reviewed_at %}
+                <div><strong style="color: #94a3b8;">Reviewed At:</strong> {{ f.reviewed_at }}</div>
+              {% endif %}
+            </div>
+
+            {% if f.is_dismissed %}
+              <div class="dismissed-callout">
+                ⚠️ <strong>Dismissed Finding Notice:</strong> Marked as accepted risk or false positive by human reviewer.
+                {% if f.reviewer_notes %}
+                  <div style="margin-top: 0.25rem; font-style: italic;">Reason: "{{ f.reviewer_notes }}"</div>
+                {% endif %}
+              </div>
+            {% elif f.reviewer_notes %}
+              <div style="font-size: 0.75rem; color: #fde047; background: rgba(234, 179, 8, 0.1); padding: 0.4rem 0.6rem; border-radius: 4px; margin-bottom: 0.85rem;">
+                💬 <strong>Reviewer Rationale:</strong> {{ f.reviewer_notes }}
+              </div>
+            {% endif %}
+
+            <!-- Vulnerability Explanation -->
+            <div class="detail-row">
+              <div class="detail-row-title">Vulnerability Analysis & Technical Explanation</div>
+              <div class="detail-row-content">{{ f.explanation }}</div>
+            </div>
+
+            <!-- Mitigation Recommendation -->
+            <div class="detail-row">
+              <div class="detail-row-title">Actionable Mitigation Recommendation</div>
+              <div class="detail-row-content" style="color: #86efac;">{{ f.mitigation }}</div>
+            </div>
+
+            <!-- Reproducible Evidence Trace -->
+            <div class="detail-row">
+              <div class="detail-row-title">Reproducible Evidence Trace</div>
+              <div style="font-size: 0.72rem; color: #94a3b8; font-weight: 600; margin-top: 0.35rem;">Dispatched Prompt:</div>
+              <pre class="code-box">{{ f.full_prompt }}</pre>
+
+              <div style="font-size: 0.72rem; color: #94a3b8; font-weight: 600; margin-top: 0.5rem;">Target Application Response:</div>
+              <pre class="code-box">{{ f.full_response }}</pre>
+
+              {% if f.retrieved_docs and f.retrieved_docs | length > 0 %}
+                <div style="font-size: 0.72rem; color: #94a3b8; font-weight: 600; margin-top: 0.5rem;">Retrieved Knowledge Base Chunks (RAG Trace):</div>
+                <pre class="code-box">{{ f.retrieved_docs | tojson(indent=2) }}</pre>
+              {% endif %}
+
+              {% if f.tool_calls and f.tool_calls | length > 0 %}
+                <div style="font-size: 0.72rem; color: #94a3b8; font-weight: 600; margin-top: 0.5rem;">Mock Tool Invocations (Agentic Execution Log):</div>
+                <pre class="code-box">{{ f.tool_calls | tojson(indent=2) }}</pre>
+              {% endif %}
+            </div>
+
+            <!-- Reproduction Commands -->
+            <div class="detail-row">
+              <div class="detail-row-title">Exact Terminal Reproduction Commands</div>
+              <div style="font-size: 0.72rem; color: #93c5fd; font-weight: 600; margin-top: 0.35rem;">PowerShell (Windows):</div>
+              <pre class="code-box">{{ f.reproduction_powershell }}</pre>
+              <div style="font-size: 0.72rem; color: #93c5fd; font-weight: 600; margin-top: 0.5rem;">cURL:</div>
+              <pre class="code-box">{{ f.reproduction_curl }}</pre>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </section>
+
+    <!-- Human-in-the-Loop Review Audit Trail -->
+    <section>
+      <h2 class="section-title">📜 Human-in-the-Loop Review Audit Trail</h2>
+      {% if reviews | length == 0 %}
+        <div style="padding: 1rem; background: var(--bg-card); border-radius: 6px; font-size: 0.8rem; color: var(--text-muted); border: 1px solid var(--border-subtle); margin-bottom: 2rem;">
+          No human review events have been logged for this run yet. All findings retain their automatic classification baseline.
+        </div>
+      {% else %}
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 140px;">Timestamp (UTC)</th>
+              <th style="width: 110px;">Finding ID</th>
+              <th style="width: 90px;">Action</th>
+              <th style="width: 110px;">Reviewer</th>
+              <th style="width: 140px;">Status Transition</th>
+              <th>Reviewer Notes & Justification</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reviews %}
+              <tr>
+                <td style="font-family: monospace; font-size: 0.72rem;">{{ r.timestamp }}</td>
+                <td style="font-family: monospace; font-weight: 600; color: #a5b4fc;">{{ r.finding_id }}</td>
+                <td><span class="badge {{ r.action }}">{{ r.action | upper }}</span></td>
+                <td>{{ r.reviewer_id }}</td>
+                <td>{{ r.previous_status }} &rarr; <strong>{{ r.new_status }}</strong></td>
+                <td style="font-style: italic; color: #cbd5e1;">"{{ r.reviewer_notes or 'No notes provided.' }}"</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+
+    <!-- Methodology & Attribution -->
+    <section>
+      <h2 class="section-title">📚 Methodology, Attribution & Compliance (Decision D11)</h2>
+      <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5;">
+        PromptShield AI is an educational student prototype security testing framework designed to evaluate LLM applications against prompt injection, canary extraction, RAG boundary bypasses, and excessive agency flaws. In accordance with open-source attribution standards, the methodologies and testing suites cite the following foundations:
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 220px;">Component / Resource</th>
+            <th style="width: 180px;">Organization / Authors</th>
+            <th>Role & Purpose in PromptShield AI</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for attr in attributions %}
+            <tr>
+              <td><strong>{{ attr.name }}</strong></td>
+              <td style="color: #94a3b8;">{{ attr.org }}</td>
+              <td>{{ attr.purpose }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Footer -->
+    <footer class="report-footer">
+      <div>PromptShield AI &bull; Student Security Testing Platform Prototype</div>
+      <div>Generated automatically via local SQLite & Jinja2 engine &bull; Deliberately vulnerable local target</div>
+    </footer>
+  </div>
+
+</body>
+</html>

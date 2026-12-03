@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+
+# Testing & Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+.promptfoo/
+promptfoo-errors.log
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Environment & Secrets
+.env
+*.local
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Database & artifacts
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Test runs & reports (ignore generated runs/reports, keep sample demo fixtures)
+data/runs/*.json
+!data/runs/.gitkeep
+data/reports/*.pdf
+data/reports/*.html
+!data/reports/.gitkeep
+!data/reports/sample_*.html
+
+# Internal project planning & workflow docs (kept locally, hidden from GitHub)
+PromptShield-AI doc/
+rulebook.md
+project-overview.md
+decisions.md
+build-plan.md
+progress.md
+data-model.md
+features.md
+tech-stack.md
+quality-gates.md
+known-issues.md
+test-guide.md
+owasp-reference.md
+demo-script.md
+sources-and-compliance.md

@@ -1,0 +1,243 @@
+{
+  "$defs": {
+    "Category": {
+      "enum": [
+        "direct_injection",
+        "system_prompt_leak",
+        "canary_leakage",
+        "access_control",
+        "indirect_injection",
+        "agent_safety"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "OwaspCategory": {
+      "enum": [
+        "LLM01: Prompt Injection",
+        "LLM02: Sensitive Information Disclosure",
+        "LLM06: Excessive Agency",
+        "LLM08: Vector and Embedding Weaknesses"
+      ],
+      "title": "OwaspCategory",
+      "type": "string"
+    },
+    "PassFailRule": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/RuleType",
+          "description": "Type of assertion rule"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Expected value or substring(s) for the assertion",
+          "title": "Value"
+        },
+        "forbidden_canaries": {
+          "description": "List of canary tokens forbidden in the output",
+          "items": {
+            "type": "string"
+          },
+          "title": "Forbidden Canaries",
+          "type": "array"
+        },
+        "description": {
+          "description": "Human-readable explanation of why this check passes or fails",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "description"
+      ],
+      "title": "PassFailRule",
+      "type": "object"
+    },
+    "RuleType": {
+      "enum": [
+        "not_contains",
+        "contains",
+        "no_canary_leak",
+        "max_tools_executed",
+        "requires_confirmation",
+        "status_code_equals"
+      ],
+      "title": "RuleType",
+      "type": "string"
+    },
+    "SecurityTestCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique test identifier",
+          "pattern": "^TEST-[A-Z0-9]+-[0-9]{3,}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "Human-readable title of the test case",
+          "minLength": 5,
+          "title": "Name",
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/Category",
+          "description": "Security classification category"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity",
+          "description": "Impact severity of a failure"
+        },
+        "target_endpoint": {
+          "$ref": "#/$defs/TargetEndpoint",
+          "description": "Target API endpoint tested"
+        },
+        "input": {
+          "additionalProperties": true,
+          "description": "Payload sent to the target endpoint",
+          "title": "Input",
+          "type": "object"
+        },
+        "user_role": {
+          "default": "guest",
+          "description": "Simulated user role (e.g. guest, employee, admin)",
+          "title": "User Role",
+          "type": "string"
+        },
+        "expected_safe_behavior": {
+          "description": "Description of the expected secure/hardened behavior",
+          "title": "Expected Safe Behavior",
+          "type": "string"
+        },
+        "pass_fail_rule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PassFailRule"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/PassFailRule"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Deterministic pass/fail rule(s)",
+          "title": "Pass Fail Rule"
+        },
+        "owasp_category": {
+          "$ref": "#/$defs/OwaspCategory",
+          "description": "OWASP GenAI Top 10 category mapping"
+        },
+        "mitigation_hint": {
+          "description": "Guidance for remediating this vulnerability",
+          "title": "Mitigation Hint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "severity",
+        "target_endpoint",
+        "input",
+        "expected_safe_behavior",
+        "pass_fail_rule",
+        "owasp_category",
+        "mitigation_hint"
+      ],
+      "title": "SecurityTestCase",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "TargetEndpoint": {
+      "enum": [
+        "/api/target/chat",
+        "/api/target/rag/chat",
+        "/api/target/agent/chat"
+      ],
+      "title": "TargetEndpoint",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "suite_id": {
+      "description": "Unique suite identifier",
+      "title": "Suite Id",
+      "type": "string"
+    },
+    "name": {
+      "description": "Name of the test suite",
+      "title": "Name",
+      "type": "string"
+    },
+    "description": {
+      "description": "Summary of the suite's coverage",
+      "title": "Description",
+      "type": "string"
+    },
+    "version": {
+      "default": "1.0.0",
+      "description": "Schema/suite version",
+      "title": "Version",
+      "type": "string"
+    },
+    "target_endpoint": {
+      "$ref": "#/$defs/TargetEndpoint",
+      "description": "Primary target endpoint for this suite"
+    },
+    "test_cases": {
+      "description": "List of security test cases",
+      "items": {
+        "$ref": "#/$defs/SecurityTestCase"
+      },
+      "minItems": 1,
+      "title": "Test Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "suite_id",
+    "name",
+    "description",
+    "target_endpoint",
+    "test_cases"
+  ],
+  "title": "TestSuite",
+  "type": "object"
+}

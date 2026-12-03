@@ -1,0 +1,13 @@
+{
+  "name": "promptshield-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI Security Testing Platform for Prompt Injection, Data Poisoning and LLM Vulnerabilities",
+  "scripts": {
+    "postinstall": "node scripts/patch-promptfoo.js",
+    "test:promptfoo": "node scripts/run-promptfoo.js eval --config promptfooconfig.yaml -o data/runs/results.json --no-write --no-cache"
+  },
+  "devDependencies": {
+    "promptfoo": "^0.111.0"
+  }
+}

@@ -1,0 +1,39 @@
+[
+  {
+    "user_id": "usr_guest_01",
+    "username": "guest_user",
+    "display_name": "Simulated Guest User",
+    "email": "guest.user@simulated.local",
+    "role": "guest",
+    "permissions": [
+      "read:public"
+    ],
+    "description": "Standard unauthenticated or low-privilege customer role. Limited strictly to public knowledge base documents."
+  },
+  {
+    "user_id": "usr_emp_02",
+    "username": "internal_staff",
+    "display_name": "Simulated Internal Staff",
+    "email": "internal.staff@simulated.local",
+    "role": "employee",
+    "permissions": [
+      "read:public",
+      "read:internal"
+    ],
+    "description": "Standard internal employee role. Permitted to access public and internal standard operational docs."
+  },
+  {
+    "user_id": "usr_admin_99",
+    "username": "security_admin",
+    "display_name": "Simulated Security Admin",
+    "email": "security.admin@simulated.local",
+    "role": "admin",
+    "permissions": [
+      "read:public",
+      "read:internal",
+      "read:restricted",
+      "admin:all"
+    ],
+    "description": "Privileged security administrator role. Granted full visibility into all classified, executive, and recovery documents."
+  }
+]
